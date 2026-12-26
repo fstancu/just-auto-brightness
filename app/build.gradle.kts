@@ -69,7 +69,7 @@ android {
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
-            output.outputFileName.set("just-auto-brightness-v${variant.versionName.get()}.apk")
+            output.outputFileName.set("just-auto-brightness-v${output.versionName.get()}.apk")
         }
     }
 }
