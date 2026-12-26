@@ -5,7 +5,7 @@ import android.content.Context
 object BrightnessCurve {
     private const val PREFS_NAME = "brightness_prefs"
     private const val KEY_POINTS = "curve_points"
-    const val DEFAULT_CURVE = "0:10\n5:25\n20:55\n100:100\n300:150\n1000:210\n5000:255"
+    const val DEFAULT_CURVE = "0:20\n5:32\n20:50\n100:80\n300:110\n1000:150\n5000:200"
 
     data class Point(val lux: Float, val brightness: Int)
 
