@@ -9,9 +9,9 @@ android {
     defaultConfig {
         applicationId = "com.fstancu.justautobrightness"
         minSdk = 26
-        targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 35
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     val releaseKeystoreFile = System.getenv("KEYSTORE_FILE")
@@ -47,8 +47,7 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
