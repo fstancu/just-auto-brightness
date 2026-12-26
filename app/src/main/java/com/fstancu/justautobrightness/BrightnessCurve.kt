@@ -25,8 +25,8 @@ object BrightnessCurve {
                 val parts = line.trim().split(":")
                 if (parts.size != 2) return@mapNotNull null
                 val lux = parts[0].trim().toFloatOrNull() ?: return@mapNotNull null
-                val bri = parts[1].trim().toIntOrNull()?.coerceIn(1, 255) ?: return@mapNotNull null
-                Point(lux, bri)
+                val brightness = parts[1].trim().toIntOrNull()?.coerceIn(1, 255) ?: return@mapNotNull null
+                Point(lux, brightness)
             }
             .sortedBy { it.lux }
     }
