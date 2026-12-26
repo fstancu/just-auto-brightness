@@ -12,9 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.View
 import android.view.ViewGroup
-import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -31,8 +29,6 @@ class MainActivity : Activity(), SensorEventListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -121,16 +117,6 @@ class MainActivity : Activity(), SensorEventListener {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            setOnApplyWindowInsetsListener { view, insets ->
-                val systemBars = getSystemBarInsets(insets)
-                view.setPadding(
-                    systemBars[0],
-                    systemBars[1],
-                    systemBars[2],
-                    systemBars[3]
-                )
-                insets
-            }
             addView(layout)
         }
         setContentView(scroll)
@@ -161,49 +147,4 @@ class MainActivity : Activity(), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
-    private fun enableEdgeToEdge() {
-        val isNightMode = (resources.configuration.uiMode and
-            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false)
-            val lightSystemBarAppearance =
-                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(
-                if (isNightMode) 0 else lightSystemBarAppearance,
-                lightSystemBarAppearance
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            val lightSystemBarFlags = if (isNightMode) 0 else
-                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-            window.decorView.systemUiVisibility = (
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-                    lightSystemBarFlags
-                )
-        }
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
-    }
-
-    private fun getSystemBarInsets(insets: WindowInsets): IntArray {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val systemBars = insets.getInsets(WindowInsets.Type.systemBars())
-            intArrayOf(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-        } else {
-            @Suppress("DEPRECATION")
-            intArrayOf(
-                insets.systemWindowInsetLeft,
-                insets.systemWindowInsetTop,
-                insets.systemWindowInsetRight,
-                insets.systemWindowInsetBottom
-            )
-        }
-    }
 }
