@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace = "com.fstancu.justautobrightness"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.fstancu.justautobrightness"
         minSdk = 26
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }

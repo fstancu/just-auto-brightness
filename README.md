@@ -113,9 +113,9 @@ The project uses:
 - Android Gradle Plugin 9.2.0 with built-in Kotlin support and Kotlin Gradle Plugin 2.5.0
 - Java 27
 - Gradle 9.9.4
-- `compileSdk 37`
+- `compileSdk 36`
 - `minSdk 26`
-- `targetSdk 37`
+- `targetSdk 36`
 
 Run the release build locally:
 
