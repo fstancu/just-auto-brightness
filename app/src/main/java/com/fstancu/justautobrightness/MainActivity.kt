@@ -12,7 +12,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -29,6 +31,7 @@ class MainActivity : Activity(), SensorEventListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -46,13 +49,13 @@ class MainActivity : Activity(), SensorEventListener {
 
         statusText = TextView(this).apply {
             textSize = 16f
-            text = "Aștept date de la senzor..."
+            text = getString(R.string.waiting_for_sensor)
             setPadding(0, 0, 0, 32)
         }
         layout.addView(statusText)
 
         val permBtn = Button(this).apply {
-            text = "1. Acordă permisiune Modify System Settings"
+            text = getString(R.string.grant_write_settings)
             setOnClickListener {
                 if (!Settings.System.canWrite(this@MainActivity)) {
                     val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
@@ -60,14 +63,18 @@ class MainActivity : Activity(), SensorEventListener {
                     }
                     startActivity(intent)
                 } else {
-                    Toast.makeText(this@MainActivity, "Permisiunea e deja acordată", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@MainActivity,
+                        R.string.permission_already_granted,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
         layout.addView(permBtn)
 
         val label = TextView(this).apply {
-            text = "\nCurbă (format: lux:brightness 1-255, câte o pereche pe linie):"
+            text = getString(R.string.curve_format)
             setPadding(0, 24, 0, 8)
         }
         layout.addView(label)
@@ -79,24 +86,32 @@ class MainActivity : Activity(), SensorEventListener {
         layout.addView(curveInput)
 
         val saveStartBtn = Button(this).apply {
-            text = "2. Salvează curba și Pornește serviciul"
+            text = getString(R.string.save_and_start)
             setOnClickListener {
                 if (!Settings.System.canWrite(this@MainActivity)) {
-                    Toast.makeText(this@MainActivity, "Acordă întâi permisiunea!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@MainActivity,
+                        R.string.grant_permission_first,
+                        Toast.LENGTH_SHORT
+                    ).show()
                     return@setOnClickListener
                 }
                 BrightnessCurve.saveRaw(this@MainActivity, curveInput.text.toString())
                 startForegroundService(Intent(this@MainActivity, BrightnessService::class.java))
-                Toast.makeText(this@MainActivity, "Serviciu pornit / actualizat", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@MainActivity,
+                    R.string.service_started,
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
         layout.addView(saveStartBtn)
 
         val stopBtn = Button(this).apply {
-            text = "Oprește serviciul"
+            text = getString(R.string.stop_service)
             setOnClickListener {
                 stopService(Intent(this@MainActivity, BrightnessService::class.java))
-                Toast.makeText(this@MainActivity, "Serviciu oprit", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, R.string.service_stopped, Toast.LENGTH_SHORT).show()
             }
         }
         layout.addView(stopBtn)
@@ -106,6 +121,16 @@ class MainActivity : Activity(), SensorEventListener {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
+            setOnApplyWindowInsetsListener { view, insets ->
+                val systemBars = getSystemBarInsets(insets)
+                view.setPadding(
+                    systemBars[0],
+                    systemBars[1],
+                    systemBars[2],
+                    systemBars[3]
+                )
+                insets
+            }
             addView(layout)
         }
         setContentView(scroll)
@@ -128,9 +153,57 @@ class MainActivity : Activity(), SensorEventListener {
         val lux = event.values[0]
         val points = BrightnessCurve.parse(curveInput.text.toString())
         val target = BrightnessCurve.mapLuxToBrightness(lux, points)
-        val hasPerm = if (Settings.System.canWrite(this)) "DA" else "NU"
-        statusText.text = "Permisiune scriere: $hasPerm\nSenzor: %.1f lux\nTarget brightness: %d / 255".format(lux, target)
+        val hasPerm = getString(
+            if (Settings.System.canWrite(this)) R.string.permission_yes else R.string.permission_no
+        )
+        statusText.text = getString(R.string.sensor_status, hasPerm, lux, target)
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    private fun enableEdgeToEdge() {
+        val isNightMode = (resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
+            val lightSystemBarAppearance =
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(
+                if (isNightMode) 0 else lightSystemBarAppearance,
+                lightSystemBarAppearance
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            val lightSystemBarFlags = if (isNightMode) 0 else
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            window.decorView.systemUiVisibility = (
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                    lightSystemBarFlags
+                )
+        }
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+    }
+
+    private fun getSystemBarInsets(insets: WindowInsets): IntArray {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val systemBars = insets.getInsets(WindowInsets.Type.systemBars())
+            intArrayOf(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+        } else {
+            @Suppress("DEPRECATION")
+            intArrayOf(
+                insets.systemWindowInsetLeft,
+                insets.systemWindowInsetTop,
+                insets.systemWindowInsetRight,
+                insets.systemWindowInsetBottom
+            )
+        }
+    }
 }

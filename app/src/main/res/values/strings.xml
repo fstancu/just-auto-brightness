@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Just Auto Brightness</string>
+    <string name="foreground_service_description">Continuously adjusts screen brightness using the ambient light sensor.</string>
+    <string name="waiting_for_sensor">Waiting for sensor data...</string>
+    <string name="grant_write_settings">1. Grant Modify System Settings permission</string>
+    <string name="permission_already_granted">Permission is already granted.</string>
+    <string name="curve_format">\nCurve (format: lux:brightness 1-255, one pair per line):</string>
+    <string name="save_and_start">2. Save curve and start service</string>
+    <string name="grant_permission_first">Grant the permission first.</string>
+    <string name="service_started">Service started or updated.</string>
+    <string name="stop_service">Stop service</string>
+    <string name="service_stopped">Service stopped.</string>
+    <string name="permission_yes">YES</string>
+    <string name="permission_no">NO</string>
+    <string name="sensor_status">Write permission: %1$s\nSensor: %2$.1f lux\nTarget brightness: %3$d / 255</string>
+    <string name="service_running">Running</string>
+</resources>

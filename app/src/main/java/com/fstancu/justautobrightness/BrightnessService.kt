@@ -53,7 +53,7 @@ class BrightnessService : Service(), SensorEventListener {
         lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
 
         createNotificationChannel()
-        startForeground(1, buildNotification("Pornit"))
+        startForeground(1, buildNotification(getString(R.string.service_running)))
 
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
@@ -103,18 +103,18 @@ class BrightnessService : Service(), SensorEventListener {
         val lux = event.values[0]
         val target = BrightnessCurve.mapLuxToBrightness(lux, curvePoints)
 
-        // Histerezis: ignoră variațiile minore
+        // Ignore small changes to reduce brightness fluctuation.
         if (lastAppliedBrightness != -1 && abs(target - lastAppliedBrightness) < 5) {
             handler.removeCallbacks(dimRunnable)
             return
         }
 
         if (target > lastAppliedBrightness) {
-            // Creștere rapidă când intri în lumină
+            // Increase brightness quickly when entering a brighter environment.
             handler.removeCallbacks(dimRunnable)
             animateTo(target)
         } else {
-            // Scădere întârziată (2s) ca să nu pâlpâie la umbre trecătoare
+            // Delay dimming by two seconds to avoid reacting to passing shadows.
             pendingTarget = target
             handler.removeCallbacks(dimRunnable)
             handler.postDelayed(dimRunnable, 2000L)
@@ -155,7 +155,7 @@ class BrightnessService : Service(), SensorEventListener {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             "brightness_channel",
-            "Just Auto Brightness",
+            getString(R.string.app_name),
             NotificationManager.IMPORTANCE_LOW
         )
         val nm = getSystemService(NotificationManager::class.java)
@@ -168,9 +168,9 @@ class BrightnessService : Service(), SensorEventListener {
             this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, "brightness_channel")
-            .setContentTitle("Just Auto Brightness")
+            .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
-            .setSmallIcon(android.R.drawable.ic_menu_day)
+            .setSmallIcon(R.drawable.ic_stat_brightness)
             .setContentIntent(pi)
             .setOngoing(true)
             .build()

@@ -21,7 +21,7 @@
 
 - Android 8.0 (API 26) or newer
 - A device with an ambient light sensor
-- Android Studio or JDK 17 for local builds
+- Android Studio or JDK 27 for local builds
 - Permission to modify system settings
 - Notification permission on Android 13 or newer
 
@@ -31,21 +31,20 @@ The app requires a physical light sensor. Devices without `Sensor.TYPE_LIGHT` ca
 
 ### Download a built APK
 
-Download the latest debug APK from the [Build APK GitHub Actions workflow](https://github.com/fstancu/just-auto-brightness/actions/workflows/build.yml). Open the downloaded APK on your Android device and allow installation from that source when prompted.
+Download the latest release APK artifact from the [Build APK GitHub Actions workflow](https://github.com/fstancu/just-auto-brightness/actions/workflows/build.yml). Builds are signed when the release signing secrets are configured; otherwise the APK is unsigned. Open the downloaded APK on your Android device and allow installation from that source when prompted.
 
 ### Build from source
 
 From the repository root:
 
 ```bash
-gradle wrapper --gradle-version 8.9
-./gradlew assembleDebug
+./gradlew --no-daemon assembleRelease
 ```
 
 The APK is generated at:
 
 ```text
-app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/release/just-auto-brightness-v1.0.apk
 ```
 
 You can also open the project in Android Studio and use **Run 'app'** to build and install it.
@@ -54,10 +53,10 @@ You can also open the project in Android Studio and use **Run 'app'** to build a
 
 1. Open **Just Auto Brightness**.
 2. Grant notification permission if Android asks for it.
-3. Tap **Acordă permisiune Modify System Settings**.
+3. Tap **Grant Modify System Settings permission**.
 4. In Android's system settings, allow the app to modify system settings.
 5. Review or edit the brightness curve.
-6. Tap **Salvează curba și Pornește serviciul**.
+6. Tap **Save curve and start service**.
 
 The service stops listening while the screen is off and resumes when the screen turns on.
 
@@ -111,17 +110,17 @@ Just Auto Brightness does not use accounts, analytics, advertising, network APIs
 The project uses:
 
 - Kotlin
-- Android Gradle Plugin 8.7.3
-- Kotlin 2.0.21
-- Java 17
-- `compileSdk 35`
+- Android Gradle Plugin 9.2.0 with built-in Kotlin support and Kotlin Gradle Plugin 2.5.0
+- Java 27
+- Gradle 9.9.4
+- `compileSdk 36`
 - `minSdk 26`
-- `targetSdk 35`
+- `targetSdk 36`
 
-Run the debug build locally:
+Run the release build locally:
 
 ```bash
-./gradlew assembleDebug
+./gradlew --no-daemon assembleRelease
 ```
 
-GitHub Actions builds the debug APK on pushes and pull requests to `main` or `master`.
+GitHub Actions builds the release APK on pushes and pull requests to `main` or `master`.
